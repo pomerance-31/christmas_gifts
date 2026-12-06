@@ -104,6 +104,18 @@ button:disabled{opacity:.6;cursor:default}
 .tab{background:#fff;color:var(--dark);border:2px solid var(--gold);border-radius:999px;padding:6px 14px;font-size:.95rem}
 .tab:hover{background:#fff3d6}
 .tab.on{background:var(--red);color:#fff;border-color:#fff}
+.tabs select{width:auto;max-width:100%;appearance:none;-webkit-appearance:none;cursor:pointer;font-weight:700;font-size:.95rem;color:var(--dark);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%2312382a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;border:2px solid var(--gold);border-radius:999px;padding:6px 34px 6px 14px}
+.tabs select:hover{background-color:#fff3d6}
+.tabs select.on{background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;color:#fff;border-color:#fff}
+.tabs select option{color:var(--dark);background:#fff}
+.viewwrap{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.viewwrap label{color:#fff;font-size:.95rem;margin:0;white-space:nowrap}
+.hintblock+.hintblock{margin-top:8px}
+.hinttoggle{background:transparent;color:var(--dark);padding:0;border:0;font-size:.9rem;font-weight:700;text-align:left}
+.hinttoggle:hover{background:transparent;color:var(--red)}
+.hintcat{font-weight:700;color:var(--green);margin-top:8px;font-size:.85rem}
+.hintcat small{opacity:.7}
+.hint .warn{color:var(--red);font-weight:700;margin-bottom:4px}
 .tab small{opacity:.7;font-weight:700;margin-left:2px}
 .addcard{margin-bottom:16px}
 .addtoggle{width:100%;text-align:left;background:transparent;color:var(--red);font-family:'Lobster',Georgia,serif;font-weight:400;font-size:1.5rem;padding:0}
@@ -166,6 +178,14 @@ button:disabled{opacity:.6;cursor:default}
 .cardhead{color:var(--green);font-size:1.5rem;margin-bottom:6px}
 .nset label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:1rem;margin:12px 0 0;cursor:pointer}
 .nset input{width:18px;height:18px;flex:none;accent-color:var(--green)}
+.pagetop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pagetop .total{color:#cfe8d6;font-weight:700}
+.hidebar{margin-bottom:16px}
+.hidebar .catsub{margin-bottom:8px}
+.hidebar .links{display:flex;gap:14px;margin-top:10px}
+.tab.off{background:#e9e4d6;color:#8a826c;border-color:#cdc3a5;text-decoration:line-through}
+.person h3 small{font-family:'Nunito',sans-serif;font-size:.85rem;color:#7a6a45;margin-left:6px}
+.gift .when{font-size:.8rem;color:#7a6a45}
 .tag{font-weight:700;color:var(--green)}
 #atbox{position:absolute;z-index:10;display:flex;flex-direction:column;min-width:160px;max-height:220px;overflow-y:auto;padding:4px;background:#fff;border:2px solid var(--gold);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 #atbox button{background:transparent;color:var(--dark);text-align:left;padding:6px 10px;border-radius:6px;font-size:.95rem;font-weight:600}
@@ -225,13 +245,25 @@ button:disabled{opacity:.6;cursor:default}
   <div class="stripe"></div>
 
   <div class="hidden" id="settingsPage">
-    <button type="button" class="ghost" id="back">← Back to gift ideas</button>
+    <button type="button" class="ghost" data-back="1">← Back to gift ideas</button>
     <h2 class="section-title">⚙️ Settings</h2>
     <div class="card">
       <h3 class="cardhead">🔔 Notifications</h3>
       <div class="catsub" id="settingsFor"></div>
       <div class="nset" id="settingsBody"></div>
     </div>
+  </div>
+
+  <div class="hidden" id="boughtPage">
+    <button type="button" class="ghost" data-back="1">← Back to gift ideas</button>
+    <div class="pagetop"><h2 class="section-title">🛍️ My purchases</h2><span class="total" id="boughtTotal"></span></div>
+    <div class="card hidebar">
+      <div class="catshead">Who to show</div>
+      <div class="catsub">Tap a name to hide them, for when they can see your screen. This device remembers it.</div>
+      <div class="forchips" id="hideChips"></div>
+      <div class="links"><button type="button" class="link" data-hideall="1">Hide all</button><button type="button" class="link" data-showall="1">Show all</button></div>
+    </div>
+    <div class="people" id="boughtList"></div>
   </div>
 
   <div id="main">
@@ -263,7 +295,7 @@ button:disabled{opacity:.6;cursor:default}
   <h2 class="section-title" id="mineTitle">🎄 My list</h2>
   <div class="card" id="mine"></div>
 
-  <h2 class="section-title" id="othersTitle">🎁 Everyone else</h2>
+  <h2 class="section-title" id="othersTitle">🎁 Everyone</h2>
   <div class="cols" id="cols">
     <aside class="card cats" id="cats"></aside>
     <div class="people" id="others"></div>
@@ -387,7 +419,7 @@ sb.auth.onAuthStateChange((event, session) => {
   if(event === 'PASSWORD_RECOVERY') passwordPending = true;
   if(event === 'SIGNED_OUT' || !session){
     me = null; notifOpen = false; closeAt();
-    if(onSettings()) leaveSettings();
+    if(curPage()) leavePage();
     show('loginScreen'); return;
   }
   setTimeout(() => route(session), 0); // outside the callback so Supabase calls do not deadlock
@@ -441,9 +473,9 @@ function enterApp(){
   $('hi').textContent = me.name;
   $('myicon').textContent = iconOf(me);
   const other = profiles.find(p => p.id !== me.id) || me;
-  chosen = new Set([other.id]);
+  chosen = new Set([pageFor() || other.id]);
   renderChips();
-  $('quick').placeholder = 'e.g., a cozy wool scarf for ' + other.name + ', dark green, https://...';
+  quickHelp();
   renderHint(); renderLists();
 }
 
@@ -482,21 +514,50 @@ $('savesetup').onclick = async () => {
 
 $('logout').onclick = () => sb.auth.signOut();
 
-// duplicate check: shows the list for whoever is selected and flags similar names
+// duplicate check: each chosen person's list, grouped by category and closed until tapped.
+// A similar name is flagged even while the list is closed.
+const hintOpen = new Set();
 function renderHint(){
   const typed = $('name').value.trim().toLowerCase();
+  const similar = g => { const n = g.name.toLowerCase(); return typed.length > 2 && (n.includes(typed) || typed.includes(n)); };
   const blocks = [...chosen].map(pid => {
-    const title = pid === me.id ? 'Already on your list:' : `Already on ${esc(nameOf(pid))}'s list:`;
-    const items = visibleFor(pid).map(g => {
-      const n = g.name.toLowerCase();
-      const similar = typed.length > 2 && (n.includes(typed) || typed.includes(n));
-      return `<li class="${similar ? 'dupe' : ''}">${esc(g.name)}${similar ? ' (looks similar!)' : ''}</li>`;
-    }).join('');
-    return `<div><b>${title}</b>` + (items ? `<ul>${items}</ul>` : ' <span class="empty">nothing yet</span>') + '</div>';
+    const who = pid === me.id ? 'your list' : `${esc(nameOf(pid))}'s list`;
+    const list = visibleFor(pid);
+    const dupes = list.filter(similar);
+    let h = dupes.length ? `<div class="warn">⚠️ Looks similar to ${dupes.map(g => esc(g.name)).join(', ')} on ${who}</div>` : '';
+    if(!list.length) return `<div class="hintblock">${h}<b>Already on ${who}:</b> <span class="empty">nothing yet</span></div>`;
+    const open = hintOpen.has(pid);
+    h += `<button type="button" class="hinttoggle" data-hint="${pid}" aria-expanded="${open}">${open ? '▾' : '▸'} Already on ${who} (${list.length})</button>`;
+    if(open){
+      const groups = {};
+      list.forEach(g => (groups[g.category || 'Not sorted yet'] = groups[g.category || 'Not sorted yet'] || []).push(g));
+      const cats = Object.keys(groups).sort((a, b) => (a === 'Not sorted yet') - (b === 'Not sorted yet') || groups[b].length - groups[a].length || a.localeCompare(b));
+      const ul = gs => `<ul>${gs.map(g => `<li class="${similar(g) ? 'dupe' : ''}">${esc(g.name)}${similar(g) ? ' (looks similar!)' : ''}</li>`).join('')}</ul>`;
+      h += cats.length === 1 && cats[0] === 'Not sorted yet' ? ul(list)
+        : cats.map(c => `<div class="hintcat">${esc(c)} <small>${groups[c].length}</small></div>${ul(groups[c])}`).join('');
+    }
+    return `<div class="hintblock">${h}</div>`;
   });
   $('hint').innerHTML = blocks.join('') || '<span class="empty">Pick who it is for above.</span>';
 }
 $('name').oninput = renderHint;
+$('hint').addEventListener('click', e => {
+  const b = e.target.closest('button[data-hint]');
+  if(!b) return;
+  if(hintOpen.has(b.dataset.hint)) hintOpen.delete(b.dataset.hint); else hintOpen.add(b.dataset.hint);
+  renderHint();
+});
+
+// the one person whose list you are looking at, if any (Quick add defaults to them)
+const pageFor = () => !curPage() && view !== 'all' && view !== 'shared' && profiles.some(p => p.id === view) ? view : null;
+function quickHelp(){
+  if($('quick').value.trim()) return;
+  const pid = pageFor();
+  const who = pid === me.id ? 'you' : pid ? nameOf(pid) : '';
+  $('quick').placeholder = pid ? 'e.g., a cozy wool scarf, dark green, https://...'
+    : 'e.g., a cozy wool scarf for ' + (profiles.find(p => p.id !== me.id) || me).name + ', dark green, https://...';
+  say(pid ? `It's for ${who} unless you name someone else. Add a link if you have one.` : 'Say who it is for, and add a link if you have one.');
+}
 
 // Quick add: turn a casual note into the form fields
 const say = (t, bad) => { $('fillmsg').textContent = t; $('fillmsg').style.color = bad ? 'var(--red)' : 'var(--green)'; };
@@ -518,15 +579,17 @@ async function quickFill(){
       return;
     }
     const picked = profiles.filter(p => (data.recipients || []).includes(p.name));
-    if(picked.length){ setChosen(picked.map(p => p.id)); glow($('forChips')); }
+    let problem = data.problem, defaulted = null;
+    if(!picked.length && pageFor() && (data.gift || data.link)){ defaulted = pageFor(); problem = ''; }
+    if(picked.length || defaulted){ setChosen(picked.length ? picked.map(p => p.id) : [defaulted]); glow($('forChips')); }
     [['name', data.gift], ['link', data.link], ['notes', data.notes]].forEach(([id, v]) => {
       $(id).value = v || '';
       if(v) glow($(id));
     });
     renderHint();
-    let m = data.problem || 'Check the details below, then click Add idea.';
+    let m = problem || (defaulted ? `Set for ${defaulted === me.id ? 'you' : nameOf(defaulted)}, since you're on that list. Check the details below, then click Add idea.` : 'Check the details below, then click Add idea.');
     if(data.extra_ideas > 0) m += ` I also saw ${data.extra_ideas} more idea${data.extra_ideas > 1 ? 's' : ''}, so add this one first and then type the next.`;
-    say(m, !!data.problem);
+    say(m, !!problem);
   }catch(e){
     say('The helper is unavailable right now. You can fill it in below.', true);
   }finally{
@@ -640,24 +703,36 @@ async function refreshSocial(){
 let view = 'all';
 try{ view = localStorage.getItem('giftView') || 'all'; }catch(_){}
 
+// the menu: My list, My purchases, and a drop down for everyone else's lists
 function renderTabs(){
   if(view !== 'all' && view !== 'shared' && !profiles.some(p => p.id === view)) view = 'all';
-  const one = (id, label, n) => `<button type="button" class="tab ${view === id ? 'on' : ''}" data-view="${id}">${label}${n === null ? '' : ` <small>${n}</small>`}</button>`;
-  $('tabs').innerHTML = one('all', '🎄 Everyone', null)
-    + one('shared', '👥 Shared', sharedOthers().length)
-    + one(me.id, '🎅 My list', visibleFor(me.id).length)
-    + profiles.filter(p => p.id !== me.id).map(p => one(p.id, `${iconOf(p)} ${esc(p.name)}`, visibleFor(p.id).filter(g => !forMe(g)).length)).join('');
+  const others = view !== me.id;
+  const opt = (id, label) => `<option value="${id}" ${view === id ? 'selected' : ''}>${label}</option>`;
+  $('tabs').innerHTML =
+    `<button type="button" class="tab ${view === me.id ? 'on' : ''}" data-view="${me.id}">🎅 My list <small>${visibleFor(me.id).length}</small></button>`
+    + `<button type="button" class="tab" data-page="bought">🛍️ My purchases <small>${myBuys().length}</small></button>`
+    + `<span class="viewwrap"><label for="viewSel">👀 View a list:</label><select id="viewSel" class="${others ? 'on' : ''}">`
+    + `<option value="" disabled ${others ? '' : 'selected'}>Choose one</option>`
+    + opt('all', '🎄 Everyone') + opt('shared', `👥 Shared gifts (${sharedOthers().length})`)
+    + '<option disabled>Family</option>'
+    + profiles.filter(p => p.id !== me.id).map(p => opt(p.id, `${iconOf(p)} ${esc(p.name)} (${visibleFor(p.id).filter(g => !forMe(g)).length})`)).join('')
+    + '</select></span>';
 }
 
-$('tabs').addEventListener('click', e => {
-  const b = e.target.closest('button[data-view]');
-  if(!b) return;
-  view = b.dataset.view;
+function setView(v){
+  view = v;
   postedBy = 'all'; catFilter = 'all';
   try{ localStorage.setItem('giftView', view); }catch(_){}
   if(view !== 'all' && view !== 'shared') setChosen([view]);
+  quickHelp();
   renderLists();
+}
+$('tabs').addEventListener('click', e => {
+  if(e.target.closest('button[data-page]')){ goPage('bought'); return; }
+  const b = e.target.closest('button[data-view]');
+  if(b) setView(b.dataset.view);
 });
+$('tabs').addEventListener('change', e => { if(e.target.id === 'viewSel' && e.target.value) setView(e.target.value); });
 
 $('toggleAdd').onclick = () => {
   const open = $('addbody').classList.toggle('hidden') === false;
@@ -754,7 +829,8 @@ function renderLists(){
   renderTabs();
   renderBell();
   renderPage();
-  const showMine = view === 'all' || view === me.id;
+  // My list only shows when you pick it from the menu
+  const showMine = view === me.id;
   const showOthers = view !== me.id;
   $('mineTitle').classList.toggle('hidden', !showMine);
   $('mine').classList.toggle('hidden', !showMine);
@@ -941,15 +1017,22 @@ function renderBell(){
     + `<button type="button" class="link" data-settings="1">⚙️ Notification settings</button>`;
 }
 
-// the settings page lives at #settings, so the browser's back button works
-function onSettings(){ return location.hash === '#settings'; }
-function leaveSettings(){ history.replaceState(null, '', location.pathname + location.search); }
+// the settings and purchases pages live at #settings and #bought, so the browser's back button works
+function curPage(){
+  const h = location.hash.slice(1);
+  if(h === 'bought') return h;
+  return h === 'settings' && notifsOn ? h : null;
+}
+function leavePage(){ history.replaceState(null, '', location.pathname + location.search); }
+function goPage(name){ if(curPage() === name) showPage(); else location.hash = name; }
 
 function renderPage(){
-  const on = onSettings() && notifsOn;
-  $('main').classList.toggle('hidden', on);
-  $('settingsPage').classList.toggle('hidden', !on);
-  if(!on) return;
+  const page = curPage();
+  $('main').classList.toggle('hidden', !!page);
+  $('settingsPage').classList.toggle('hidden', page !== 'settings');
+  $('boughtPage').classList.toggle('hidden', page !== 'bought');
+  if(page === 'bought') renderBought();
+  if(page !== 'settings') return;
   const fam = families.find(f => f.id === famId);
   $('settingsFor').textContent = `Choose what you hear about${memberships().length > 1 && fam ? ` in the ${fam.name} family` : ''}. Changes save right away.`;
   $('settingsBody').innerHTML = SETTINGS.map(([k, label]) => `<label><input type="checkbox" data-set="${k}" ${me[k] ? 'checked' : ''}> ${label}</label>`).join('');
@@ -961,8 +1044,61 @@ function showPage(){
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', () => { if(me && !$('app').classList.contains('hidden')) showPage(); });
-$('gear').onclick = () => { if(onSettings()) showPage(); else location.hash = 'settings'; };
-$('back').onclick = () => { leaveSettings(); showPage(); };
+$('gear').onclick = () => goPage('settings');
+document.addEventListener('click', e => { if(e.target.closest('[data-back]')){ leavePage(); showPage(); } });
+
+// My purchases: what you marked as bought in this family, one card per person
+let hiddenPeople = new Set();
+try{ hiddenPeople = new Set(JSON.parse(localStorage.getItem('giftHidden') || '[]')); }catch(_){}
+const saveHidden = () => { try{ localStorage.setItem('giftHidden', JSON.stringify([...hiddenPeople])); }catch(_){} };
+const myBuys = () => buys.filter(b => b.buyer_id === me.id && gifts.some(g => g.id === b.gift_id));
+
+function renderBought(){
+  const people = profiles.filter(p => p.id !== me.id);
+  $('hideChips').innerHTML = people.map(p => {
+    const off = hiddenPeople.has(p.id);
+    return `<button type="button" class="tab ${off ? 'off' : ''}" data-hide="${p.id}" aria-pressed="${off}">${off ? '🙈' : iconOf(p)} ${esc(p.name)}</button>`;
+  }).join('');
+  // a shared gift is left out entirely if anyone it is for is hidden
+  const items = myBuys().map(b => ({ b, g: gifts.find(g => g.id === b.gift_id) }))
+    .filter(x => !x.g.recipient_ids.some(id => hiddenPeople.has(id)))
+    .sort((x, y) => x.b.created_at < y.b.created_at ? -1 : 1);
+  const shownPeople = people.filter(p => !hiddenPeople.has(p.id));
+  const n = new Set(items.map(x => x.g.id)).size;
+  $('boughtTotal').textContent = shownPeople.length ? `${n} gift${n === 1 ? '' : 's'} bought${hiddenPeople.size ? ' (some people hidden)' : ''}` : '';
+  $('boughtList').innerHTML = shownPeople.length ? shownPeople.map(p => {
+    const mine = items.filter(x => x.g.recipient_ids.includes(p.id));
+    return `<div class="card person"><h3>${iconOf(p)} ${esc(p.name)}${mine.length ? `<small>${mine.length} bought</small>` : ''}</h3>` +
+      (mine.length ? mine.map(({ b, g }) => {
+        const others = g.recipient_ids.filter(id => id !== p.id);
+        return `<div class="gift"><div class="grow">
+          <div class="name">${esc(g.name)}</div>
+          ${others.length ? `<div class="forline">👥 Shared with ${esc(others.map(nameOf).join(' + '))}</div>` : ''}
+          ${safeLink(g.link) ? `<a href="${esc(g.link)}" target="_blank" rel="noopener">View link</a>` : ''}
+          ${g.notes ? `<div class="notes">${rich(g.notes)}</div>` : ''}
+          <div class="when">Bought ${fmt(b.created_at)}</div>
+        </div><button type="button" class="link" data-unbuy="${g.id}">Unmark</button></div>`;
+      }).join('') : '<span class="empty">Nothing bought yet.</span>') + '</div>';
+  }).join('') : '<div class="card"><span class="empty">Everyone is hidden. Tap a name above to show them.</span></div>';
+}
+
+$('boughtPage').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if(!b) return;
+  if(b.dataset.hide){ if(hiddenPeople.has(b.dataset.hide)) hiddenPeople.delete(b.dataset.hide); else hiddenPeople.add(b.dataset.hide); }
+  else if(b.dataset.hideall) profiles.forEach(p => { if(p.id !== me.id) hiddenPeople.add(p.id); });
+  else if(b.dataset.showall) profiles.forEach(p => hiddenPeople.delete(p.id));
+  else if(b.dataset.unbuy){
+    if(!confirm('Unmark this as bought? It goes back on their list as not bought.')) return;
+    b.disabled = true;
+    const r = await sb.from('purchases').delete().eq('gift_id', Number(b.dataset.unbuy)).eq('buyer_id', me.id);
+    if(r.error) alert(r.error.message);
+    await refresh();
+    return;
+  }else return;
+  saveHidden();
+  renderBought();
+});
 
 // the popup closes on a click anywhere else, or Escape
 document.addEventListener('click', e => {
@@ -986,7 +1122,7 @@ function openNote(n){
   if(!g) return;
   view = isShared(g) ? 'shared' : g.recipient_ids[0];
   postedBy = 'all'; catFilter = 'all'; editing = null; notifOpen = false;
-  if(onSettings()) leaveSettings();
+  if(curPage()) leavePage();
   try{ localStorage.setItem('giftView', view); }catch(_){}
   if(n.comment_id) openThreads.add(g.id);
   renderLists();
@@ -997,7 +1133,7 @@ function openNote(n){
 $('notif').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if(!b) return;
-  if(b.dataset.settings){ if(onSettings()) showPage(); else location.hash = 'settings'; return; }
+  if(b.dataset.settings){ goPage('settings'); return; }
   const now = new Date().toISOString();
   if(b.dataset.readall){
     notifs.forEach(n => { n.read_at = n.read_at || now; });

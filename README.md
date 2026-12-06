@@ -5,14 +5,16 @@ A small private site where families share Christmas gift ideas for each other. E
 ## How it works
 
 - **Families:** the family name shows at the top of the screen for everyone in it. Someone who belongs to more than one family gets a menu there to switch, and only ever sees one family at a time. Families never see each other's people or ideas.
-- **My list** shows only the ideas you posted for yourself.
+- **Menu:** My list, My purchases, and a "View a list" drop down for Everyone (every person's card plus shared gifts), Shared gifts and each family member.
+- **My list** shows only the ideas you posted for yourself, and only when you pick it from the menu.
 - **Other people's lists** show every idea for that person. Each idea has a bought checkbox (only the buyer can untick it), a "Posted by" line, a 👍 button and a comment thread. Ideas sort by 👍 count.
 - **Shared ideas** can be for more than one person. They show on a Shared tab and on each recipient's tab with a "For A + B" line. Nobody they are for can see them.
-- **Add an idea** with a name (required), link and notes. Tick one or more people. While you type, the form flags similar ideas already on the list.
-- **Quick add** takes a casual note like "board game for Sam and Alex, they love co-op games". The page asks Claude Haiku to fill in the form, and you still click "Add idea" yourself.
+- **Add an idea** with a name (required), link and notes. Tick one or more people. While you type, the form flags similar ideas already on the list. Tap "Already on ...'s list" to see that list grouped by category.
+- **Quick add** takes a casual note like "board game for Sam and Alex, they love co-op games". The page asks Claude Haiku to fill in the form, and you still click "Add idea" yourself. On one person's list, a note that names nobody is set for that person.
 - **Categories:** on a person's tab and the Shared tab, a sidebar lists AI generated categories for that list (Books, Clothing and so on) with counts, and clicking one filters the list. On a phone it becomes a row of chips.
 - **Editing and deleting** are limited to ideas you posted. You can change the name, link and notes but not who it is for.
 - You can't like or comment on ideas you posted for yourself.
+- **My purchases** (🛍️ tab) lists what you marked as bought, one card per person, with an Unmark button. Tap a name at the top to hide that person, for when they can see your screen; the device remembers it, and shared gifts that include a hidden person are hidden too.
 - **Notifications:** the 🔔 at the top counts new likes and comments on ideas you posted, and places where someone tagged you. It opens a popup, and tapping a line jumps to the idea. Each of the three kinds can be switched off on the Settings page (⚙️), per family. They are only shown inside the site (no email or push).
 - **Tagging:** type `@` in a comment or an idea's notes and pick a first name. Nobody is ever told about an idea that is for them, and people without a login can't be tagged.
 

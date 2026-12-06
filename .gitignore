@@ -3,3 +3,4 @@ setup.sql
 .env
 Claude outputs/
 .DS_Store
+.claude/
